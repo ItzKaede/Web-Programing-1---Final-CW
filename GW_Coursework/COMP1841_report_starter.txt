@@ -1,0 +1,495 @@
+COMP1841 WEB PROGRAMMING 1
+REPORT STARTER / WRITING SCAFFOLD
+
+Important:
+- This is a structured starter based on the coursework PDF and the current codebase.
+- It is not intended to be a final submit-ready report.
+- Replace the placeholders, add real screenshots, and rewrite sections in your own words.
+- Add real Harvard citations for the legal / GDPR / accessibility section before submission.
+- This starter is longer than the final 2000 +/- 10% target because it includes prompts, notes and testing ideas. Trim it during editing.
+
+============================================================
+TITLE PAGE
+============================================================
+
+Module: COMP1841 Web Programming 1
+Coursework: PHP / MySQL CRUD System
+Student Name: [Add your name]
+Student ID: [Add your ID]
+Website URL: [Add localhost URL or I-Drive URL]
+Login details if needed: [Add public user/admin details if required by your lecturer]
+Word Count: [Update after final editing]
+Submission Date: [Add date]
+
+Suggested title:
+Design, Implementation, Testing and Evaluation of a PHP PDO Film Review System
+
+============================================================
+TABLE OF CONTENTS
+============================================================
+
+1. Introduction
+2. System Design
+3. Navigation Structure
+4. Data Design and ERD
+5. Technologies Used
+6. Legal, Social and Ethical Issues
+7. System Walkthrough with Screenshot Evidence
+8. Testing Schedule and Results
+9. Conclusion and Future Recommendations
+10. References
+
+============================================================
+1. INTRODUCTION
+============================================================
+
+This report explains the design, development and evaluation of a film review web
+application created for the COMP1841 Web Programming 1 coursework. The purpose
+of the system is to provide a database-driven website where users can view film
+reviews, create their own reviews, edit or delete their own content, and send a
+message to the administrator. In addition, the administrator can manage films,
+manage users, moderate reviews, and review incoming messages.
+
+The system was developed in PHP using PDO for database access and MySQL for data
+storage. This follows the coursework requirement to create a CRUD application
+based on relational database principles rather than a static website. The final
+system is based on the lab structure introduced in class, but it has been
+adapted into a film review platform instead of a joke website. Some internal
+file names such as "jokes.php" still remain from the original teaching example,
+but the actual functionality has been changed to support films and reviews.
+
+At the time this draft was prepared, the database already contained sample data
+that demonstrated the system in use, including 5 films, 5 reviewers, 9 reviews
+and 1 admin message. This shows that the system is not only structured in code
+but also populated sufficiently to demonstrate the required features.
+
+The main aim of the application is to provide a simple but extendable prototype.
+It meets the core coursework requirements through public review viewing, review
+creation and maintenance, film management, reviewer management and an admin
+contact process. It also includes several extra features such as role-based
+login, profile pages, permissions, moderation notices and automatic database
+bootstrapping.
+
+[Add one short paragraph here about your own development aim and what you were
+trying to improve compared to the lab version.]
+
+============================================================
+2. SYSTEM DESIGN
+============================================================
+
+The website is divided into two main areas: a public user area and an
+administrator area. This separation helps keep the interface clear and allows
+different levels of access depending on the user role.
+
+The public side of the application is designed for reviewers. After login, a
+public user is taken to a dashboard page that shows key statistics such as the
+number of movies in the catalogue, the total number of reviews and the number of
+reviews written by that user. From there, the user can open the movie list,
+visit an individual movie page, read existing reviews, submit a new review, edit
+their own review, delete their own review, view moderation notices and send a
+request to the administrator.
+
+The administrator side is designed for overall system management. An admin user
+can access pages for reviews, add review, users, films, permissions, messages
+and profile. The admin review page also acts as a moderation page because it
+allows the administrator to remove public reviews and record a reason. The
+reason is then stored as a moderation notice for the affected reviewer. This is
+a useful extension because it provides traceability rather than silently
+removing content.
+
+The front end uses a consistent layout with header, navigation, main content and
+footer areas. The layout is responsive, with CSS media queries for smaller
+screen sizes and grid-based content sections. Focus styles are present on form
+controls, and the forms use labels and required fields to improve usability and
+basic accessibility.
+
+Possible screenshot inserts for this section:
+- [Screenshot 1: Public home dashboard]
+- [Screenshot 2: Movie list page]
+- [Screenshot 3: Movie detail page with review form]
+- [Screenshot 4: Admin review management page]
+- [Screenshot 5: Users / films / permissions page]
+
+[If you created wireframes, add them here. If not, explain that the page design
+was refined during implementation and include final page screenshots instead.]
+
+============================================================
+3. NAVIGATION STRUCTURE
+============================================================
+
+The navigation structure is role-based. When a user logs in through index.php,
+the system checks whether the credentials belong to an admin or a public user.
+Admins are redirected to admin/jokes.php, while public users are redirected to
+home.php.
+
+Suggested text version of navigation diagram:
+
+Login page
+-> if admin login is successful
+-> Admin dashboard / review moderation
+-> Add review
+-> Manage users
+-> Manage films
+-> Manage permissions
+-> View messages
+-> Profile
+-> Logout
+
+Login page
+-> if public user login is successful
+-> Home dashboard
+-> Movies list
+-> Movie detail page
+-> Add review
+-> Edit own review
+-> Delete own review
+-> Contact admin
+-> Profile
+-> Logout
+
+This structure is simple enough for a prototype but still demonstrates clear
+role separation. The navigation is also consistent because the user sees the
+same main menu across pages within the same role. This reduces confusion and
+makes the site easier to learn.
+
+[Insert your own navigation diagram here. A simple flowchart is enough.]
+
+============================================================
+4. DATA DESIGN AND ERD
+============================================================
+
+The system uses a relational database called coursework_gw. One of the strongest
+points of the application is that the data is split into multiple related tables
+instead of being stored in a single flat structure. This supports the coursework
+requirement to demonstrate relationships and referential integrity.
+
+Main tables in the current system:
+
+1. adminuser
+- Stores administrator login details.
+- Main fields: id, email, passwordhash, displayname.
+
+2. reviewer
+- Stores public user information.
+- Main fields: id, name, email, passwordhash.
+
+3. film
+- Stores film information.
+- Main fields: id, filmname, filmtype, synopsis, runtime, awardwins,
+  top10history, keycast.
+
+4. review
+- Stores the actual reviews.
+- Main fields: id, reviewtext, reviewdate, rating, image, reviewerid, filmid,
+  isadminreview.
+- reviewerid is a foreign key to reviewer.id.
+- filmid is a foreign key to film.id.
+
+5. adminmessage
+- Stores contact form messages sent to the administrator.
+- Main fields: id, sendername, senderemail, subject, messagebody, createdat.
+
+6. moderationnotice
+- Stores the reason given when an admin removes a public review.
+- reviewerid links the notice to a reviewer.
+- filmid can optionally link the notice to a film.
+
+7. permission
+- Stores permission codes such as add_review, edit_review and delete_review.
+
+8. reviewerpermission
+- Junction table linking reviewers to permissions.
+- This demonstrates a many-to-many relationship.
+
+Suggested ERD text draft:
+
+reviewer (1) ----- (many) review (many) ----- (1) film
+reviewer (1) ----- (many) moderationnotice (many) ----- (0 or 1) film
+reviewer (many) ----- (many) permission via reviewerpermission
+adminuser stores admin login accounts separately
+adminmessage stores contact records independently
+
+The database design supports referential integrity. For example, review records
+use foreign keys to connect to both reviewer and film. The code also creates the
+schema automatically if the database does not already exist, which helps with
+installation and consistency during development. In several places, ON DELETE
+CASCADE is used so that related records are removed safely when a parent record
+is deleted. This prevents orphaned review or permission data.
+
+[Insert your ERD image here.]
+[If you used MySQL Workbench or draw.io, mention the tool briefly but focus on
+the database design, not the software used to draw the diagram.]
+
+============================================================
+5. TECHNOLOGIES USED
+============================================================
+
+The main technologies used in this system are HTML5, CSS, PHP, PHP PDO and
+MySQL.
+
+HTML5 is used to structure page content and forms. This includes labels, input
+types, textareas, select menus and required attributes. HTML5 validation is used
+in several places, such as email fields and required form controls, to reduce
+invalid submissions before they reach the server.
+
+CSS is used to create the visual design and consistent layout of the site. The
+application uses shared styling for headers, navigation, cards, forms and detail
+sections. Responsive layout rules are included through media queries so the page
+design adjusts on smaller screens. Focus styling is also present for interactive
+controls, which improves keyboard usability.
+
+PHP is used as the main server-side language. It controls the application flow,
+handles session management, processes forms and loads templates. PHP also allows
+the system to enforce role-based access so that public users and admin users are
+sent to the correct parts of the website.
+
+PHP PDO is especially important because it is the required database access method
+for this module. Prepared statements are used throughout the helper functions,
+which helps reduce SQL injection risk and keeps the code more consistent. This
+is an improvement over writing raw SQL directly on every page.
+
+MySQL is used as the relational database management system. It stores all films,
+reviews, users, permissions, messages and moderation notices. Because the system
+is relational, it is possible to connect one review to exactly one reviewer and
+one film while also supporting multiple reviews per film and multiple reviews per
+reviewer.
+
+The project also includes password hashing, session-based authentication, image
+upload handling and role-based redirection. These are not separate technologies,
+but they are important implementation features that make the system more realistic.
+
+Additional features beyond the minimum brief:
+- Admin and public role-based login
+- Profile page
+- Moderation notices
+- Permission assignment for reviewers
+- Automatic database and schema creation
+
+============================================================
+6. LEGAL, SOCIAL AND ETHICAL ISSUES
+============================================================
+
+Note:
+This section must be properly researched and referenced in the final version.
+The coursework brief specifically says this part needs citations and should not
+be left as unsupported opinion. Use this section as a starter and replace / add
+references from official sources.
+
+This system stores personal data, so legal and ethical issues are important. The
+reviewer table stores names, email addresses and password hashes. The admin
+message table stores sender names, email addresses and message contents. Because
+this data can identify individuals, the system must be designed with privacy and
+data protection in mind.
+
+From a GDPR perspective, the application should only collect data that is
+necessary for its purpose. In this system, the name and email address are needed
+to identify reviewers and allow login, while password hashes are needed for
+authentication. Storing plain-text passwords would be unacceptable, so hashing is
+used instead. This is an example of applying a basic security principle to
+protect user data.
+
+Another GDPR-related point is transparency. Users should understand what data is
+being collected, why it is being collected and who can access it. In a more
+complete version of the system, a privacy notice would be added to explain how
+review data, login data and contact messages are handled. The current prototype
+does not yet show a full privacy policy page, so this should be identified as an
+area for future improvement.
+
+Accessibility is also an important legal and ethical issue. A website should be
+usable by as many people as possible, including people who use keyboards,
+screen-readers or smaller displays. This system includes several good basic
+measures: form fields have labels, images use alt text, required fields are
+marked in HTML, and focus styles are visible in CSS. The responsive layout also
+helps users on smaller screens. However, accessibility should be treated as an
+ongoing process rather than a finished task. Future improvements could include
+more testing with screen-reader tools, stronger colour contrast checks and more
+explicit error summaries.
+
+There are also ethical issues around moderation and user-generated content.
+Because the site allows public users to submit reviews, inappropriate or harmful
+content may appear. The system addresses this in two ways. First, users can only
+edit or delete their own reviews on the public side. Second, the admin area
+allows moderation of public reviews and records a reason in a moderation notice.
+This is ethically stronger than simply deleting a post without explanation
+because it gives a basic level of accountability.
+
+Security is another major concern. The code uses prepared statements through PDO,
+password hashing and session-based access control. Image uploads are also limited
+by file type and size, which reduces abuse. Even so, no prototype should be
+described as perfectly secure. Future work could include CSRF protection, rate
+limiting, stronger password policies, HTTPS enforcement and tighter audit
+logging.
+
+Post-Brexit, UK GDPR and the Data Protection Act 2018 remain relevant to systems
+that process personal data in the UK context. For the final report, this section
+should cite current UK-focused guidance rather than rely on general statements.
+
+Suggested sources to research and cite:
+- ICO guidance on UK GDPR and data protection principles
+- GOV.UK or legislation guidance on the Data Protection Act 2018
+- W3C / WCAG guidance on accessibility
+- PHP manual pages for password hashing and secure session handling
+
+[Add in-text citations throughout this whole section.]
+[Expand this section to around 500 words in your own voice.]
+
+============================================================
+7. SYSTEM WALKTHROUGH WITH SCREENSHOT EVIDENCE
+============================================================
+
+The walkthrough demonstrates that the system meets the functional requirements.
+This section is different from testing because the aim is to show the website in
+normal use rather than to challenge it with edge cases.
+
+Suggested walkthrough structure:
+
+1. Login page
+The application begins on the login page. The user enters an email address and
+password. Depending on the role, the system redirects either to the public home
+dashboard or the admin dashboard.
+
+2. Public dashboard
+After a public user logs in, the dashboard displays summary counts for total
+movies, total reviews and personal review count. It also shows moderation
+notices, if any, and a quick-access movie list.
+
+3. Movie catalogue
+The user can open the movies page to view all available films. Each film entry
+shows a poster image if one exists, the title, runtime and number of reviews.
+
+4. Movie detail and review functions
+When a user opens a movie page, the site shows the film synopsis, all existing
+reviews and a form for submitting a new review. The user can add review text,
+select a rating from 1 to 5 and optionally upload an image. If the review
+belongs to the current user, edit and delete controls are displayed.
+
+5. Contact admin
+The public user can send a message to the administrator using the request form.
+The form includes name, email, subject and message body fields.
+
+6. Admin review management
+The admin dashboard displays reviews from the database. Admin-owned reviews can
+be edited or deleted directly. Public user reviews can also be deleted, but a
+reason must be entered first. This reason is stored as a moderation notice.
+
+7. Admin user and film management
+The administrator can add, edit and delete users and films. This satisfies the
+CRUD requirement beyond just reviews.
+
+8. Permissions and messages
+The admin can assign permission codes to reviewers and view all messages sent
+from the public request form. These are additional features beyond the minimum
+core brief.
+
+Insert screenshot prompts:
+- [Screenshot: login page]
+- [Screenshot: public home dashboard]
+- [Screenshot: movies page]
+- [Screenshot: movie detail page with review form]
+- [Screenshot: successful review added]
+- [Screenshot: contact admin form]
+- [Screenshot: admin review moderation page]
+- [Screenshot: manage users page]
+- [Screenshot: manage films page]
+- [Screenshot: permissions page]
+- [Screenshot: admin messages page]
+
+============================================================
+8. TESTING SCHEDULE AND RESULTS
+============================================================
+
+Testing should be shown in a formal table. The "actual result" and "pass/fail"
+columns should be completed after running each test yourself.
+
+Suggested testing table:
+
+Test ID | Feature | Test Data / Action | Expected Result | Actual Result | Pass/Fail
+T1 | Public login | Valid public email and correct password | User redirected to home.php | [Fill in] | [Fill in]
+T2 | Admin login | Valid admin email and correct password | User redirected to admin/jokes.php | [Fill in] | [Fill in]
+T3 | Invalid login | Wrong password | Error message shown, no login | [Fill in] | [Fill in]
+T4 | Add review | Valid review text, rating 5, existing film | Review saved and displayed on movie page | [Fill in] | [Fill in]
+T5 | Add review validation | Empty review text | Validation error shown | [Fill in] | [Fill in]
+T6 | Rating validation | Rating outside 1-5 or missing | Validation error shown | [Fill in] | [Fill in]
+T7 | Image upload | Upload valid JPG/PNG under 2MB | Image saved and shown with review | [Fill in] | [Fill in]
+T8 | Image upload restriction | Upload unsupported file type or over 2MB | Upload rejected with error | [Fill in] | [Fill in]
+T9 | Edit own review | Public user edits own review | Updated review appears on page | [Fill in] | [Fill in]
+T10 | Delete own review | Public user deletes own review | Review removed from database and page | [Fill in] | [Fill in]
+T11 | Edit another user's review | Public user tries to change another review | Action blocked with error | [Fill in] | [Fill in]
+T12 | Add user | Admin enters valid new reviewer | Reviewer saved successfully | [Fill in] | [Fill in]
+T13 | Duplicate user email | Admin enters existing email | Validation error shown | [Fill in] | [Fill in]
+T14 | Add film | Admin enters valid film details | Film saved successfully | [Fill in] | [Fill in]
+T15 | Duplicate film | Admin enters existing film title | Validation error shown | [Fill in] | [Fill in]
+T16 | Contact admin | Valid contact form message | Message saved and success message shown | [Fill in] | [Fill in]
+T17 | Admin moderation | Admin deletes public review with reason | Review deleted and moderation notice created | [Fill in] | [Fill in]
+T18 | Responsive layout | Open site on smaller screen width | Layout stacks correctly without overlap | [Fill in] | [Fill in]
+
+Testing discussion starter:
+
+The testing process combined positive tests and negative tests. Positive tests
+were used to confirm that normal tasks such as login, review creation and film
+management worked correctly. Negative tests were used to check that validation
+and access control behaved as expected, for example when a required field was
+missing, a rating was outside the allowed range, a duplicate email was entered,
+or a user attempted to edit a review that did not belong to them.
+
+Testing showed that input validation is present in both the front end and the
+server side. For example, required fields and email input types help on the
+client side, while PHP validation functions check limits such as review length,
+rating range, unique reviewer email, unique film title and allowed image types.
+This reduces the risk of invalid data being stored in the database.
+
+[Add real bugs found during testing, even if they were minor.]
+[Mention any remaining limitations honestly. You do not lose marks for finding bugs.]
+
+============================================================
+9. CONCLUSION AND FUTURE RECOMMENDATIONS
+============================================================
+
+In conclusion, the project successfully delivers a functioning PHP PDO and MySQL
+CRUD web application for film reviews. The system demonstrates relational
+database design, role-based access, review management, user management, film
+management and an admin communication feature. The application also goes beyond
+the minimum brief by including login roles, permissions, moderation notices and
+profile pages.
+
+Although the prototype is functional, there are several areas that could be
+improved in a future version. These include adding a proper registration system,
+removing leftover file names from the original joke-site lab structure,
+strengthening accessibility testing, adding CSRF protection, improving visual
+feedback for validation, and extending the catalogue to support shows and games
+more fully instead of mainly movie pages. A privacy policy page and stronger
+documentation for users would also improve the professional quality of the
+system.
+
+Overall, the project shows a practical understanding of web programming concepts
+covered in the module, especially CRUD operations, relational data, validation,
+authentication and structured testing.
+
+============================================================
+10. REFERENCES
+============================================================
+
+Add your references in Harvard style here.
+
+Starter reminder list:
+- Cite accessibility sources in the legal / ethical section.
+- Cite GDPR / UK GDPR / Data Protection Act sources.
+- Cite any non-lecture code sources.
+- Cite any AI assistance honestly if your university policy requires disclosure.
+
+Possible source categories to look up:
+- PHP PDO documentation
+- PHP password_hash / password_verify documentation
+- MySQL documentation for foreign keys / relational design
+- ICO guidance on UK GDPR
+- WCAG / W3C accessibility guidance
+
+============================================================
+APPENDIX IDEAS
+============================================================
+
+You can optionally add appendices if helpful:
+- Appendix A: Full testing table with screenshots
+- Appendix B: ERD
+- Appendix C: Navigation diagram
+- Appendix D: List of admin/public test accounts
